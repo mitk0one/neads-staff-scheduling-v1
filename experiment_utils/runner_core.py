@@ -1602,7 +1602,7 @@ def run_experiment(
                 if not vanilla_block.get("enabled", True):
                     continue
 
-                algo_name = "NEAT (vanilla)"
+                algo_name = "NEAT"
                 log_path = run_dir / "logs" / "neat_vanilla.log"
                 t0 = time.perf_counter()
 
@@ -1668,7 +1668,7 @@ def run_experiment(
                 )
 
             # ---------------------------------------------------------------------
-            # NEAT (custom)  (your YAML key: neat_custom)
+            # NEADS (Custom NEAT)  (YAML key: neat_custom)
             # ---------------------------------------------------------------------
             elif algo in ("neat_custom", "custom_neat"):
                 neat_cfg = raw.get("neat", {}) or {}
@@ -1676,7 +1676,7 @@ def run_experiment(
                 if not custom_block.get("enabled", True):
                     continue
 
-                algo_name = "NEAT (custom)"
+                algo_name = "NEADS (Custom NEAT)"
                 log_path = run_dir / "logs" / "neat_custom.log"
                 t0 = time.perf_counter()
 
@@ -1686,7 +1686,7 @@ def run_experiment(
                     sys.stderr = _Tee(old_err, lf)
                     try:
                         print("\n" + "=" * 80)
-                        print("EXPERIMENT: NEAT (custom implementation)")
+                        print("EXPERIMENT: NEADS (Custom NEAT)")
                         print("=" * 80)
 
                         print(
@@ -1706,14 +1706,14 @@ def run_experiment(
                         total, breakdown = evaluate_fn(sch, inst, return_breakdown=True)
 
                         if out.get("print_full_schedule", True):
-                            print("\nCustom NEAT Best Schedule:")
-                            hooks.print_schedule(sch, inst, "Custom NEAT Best Schedule")
+                            print("\nNEADS Best Schedule:")
+                            hooks.print_schedule(sch, inst, "NEADS Best Schedule")
                         if out.get("print_condensed", True):
-                            print("\nCustom NEAT Best Schedule (condensed):")
+                            print("\nNEADS Best Schedule (condensed):")
                             print(hooks.schedule_to_string(sch, inst))
 
                         if out.get("print_breakdown", True):
-                            print("\nCustom NEAT Breakdown (stable, includes zeros):")
+                            print("\nNEADS Breakdown (stable, includes zeros):")
                             print(f"  Total penalty: {int(total) if isinstance(total, (int, float)) else total}")
                             _print_breakdown_stable(total, dict(breakdown), indent="    ")
 
@@ -1748,7 +1748,7 @@ def run_experiment(
                 )
 
             # ---------------------------------------------------------------------
-            # NEAT (custom + HPO)  (explicit HPO comparison variant)
+            # NEADS + HPO  (YAML key: neat_custom_hpo)
             # ---------------------------------------------------------------------
             elif algo in ("neat_custom_hpo", "custom_neat_hpo", "neat-custom-hpo", "neat_custom+hpo", "custom_neat+hpo"):
                 neat_cfg = raw.get("neat", {}) or {}
@@ -1760,7 +1760,7 @@ def run_experiment(
                     print("[WARN] neat_custom_hpo requested, but no runnable tuned HPO config is available; skipping.")
                     continue
 
-                algo_name = "NEAT (custom + HPO)"
+                algo_name = "NEADS + HPO"
                 log_path = run_dir / "logs" / "neat_custom_hpo.log"
                 t0 = time.perf_counter()
 
@@ -1770,7 +1770,7 @@ def run_experiment(
                     sys.stderr = _Tee(old_err, lf)
                     try:
                         print("\n" + "=" * 80)
-                        print("EXPERIMENT: NEAT (custom implementation + startup HPO)")
+                        print("EXPERIMENT: NEADS + startup HPO")
                         print("=" * 80)
 
                         print(
@@ -1792,14 +1792,14 @@ def run_experiment(
                         total, breakdown = evaluate_fn(sch, inst, return_breakdown=True)
 
                         if out.get("print_full_schedule", True):
-                            print("\nCustom NEAT + HPO Best Schedule:")
-                            hooks.print_schedule(sch, inst, "Custom NEAT + HPO Best Schedule")
+                            print("\nNEADS + HPO Best Schedule:")
+                            hooks.print_schedule(sch, inst, "NEADS + HPO Best Schedule")
                         if out.get("print_condensed", True):
-                            print("\nCustom NEAT + HPO Best Schedule (condensed):")
+                            print("\nNEADS + HPO Best Schedule (condensed):")
                             print(hooks.schedule_to_string(sch, inst))
 
                         if out.get("print_breakdown", True):
-                            print("\nCustom NEAT + HPO Breakdown (stable, includes zeros):")
+                            print("\nNEADS + HPO Breakdown (stable, includes zeros):")
                             print(f"  Total penalty: {int(total) if isinstance(total, (int, float)) else total}")
                             _print_breakdown_stable(total, dict(breakdown), indent="    ")
 
