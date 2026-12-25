@@ -65,7 +65,17 @@ def eval_genome(genome: Any, config: Any) -> float:
         else:
             net = neat.nn.RecurrentNetwork.create(genome, config)
 
-        schedule = build_schedule_with_network(net, inst, genome_id=_genome_id(genome))
+        # The generation index is passed through the config object, because worker
+        # processes do not see environment variables changed after they start.
+        gen_idx = getattr(config, "nurse_generation_idx", None)
+        gen_total = getattr(config, "nurse_generation_total", None)
+        schedule = build_schedule_with_network(
+            net,
+            inst,
+            genome_id=_genome_id(genome),
+            generation_idx=gen_idx,
+            generation_total=gen_total,
+        )
         penalty = evaluate_fn(schedule, inst, return_breakdown=False)
         return -float(penalty)
 

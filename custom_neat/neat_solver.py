@@ -168,6 +168,10 @@ class CustomNEATSolver:
         gen_counter = {"g": 0}
 
         def _set_gen_env(g: int) -> None:
+            # Also stored in the config, so that parallel workers use the same
+            # generation index as the main process.
+            self.config.nurse_generation_idx = int(g)
+            self.config.nurse_generation_total = int(self.num_generations)
             os.environ["NURSE_POLICY_GENERATION_IDX"] = str(int(g))
             os.environ["NRP_POLICY_GENERATION_IDX"] = str(int(g))
             os.environ["NURSE_POLICY_GENERATION_TOTAL"] = str(int(self.num_generations))
