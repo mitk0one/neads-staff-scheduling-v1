@@ -166,6 +166,9 @@ class CustomNEATSolver:
                 print(f"[CustomNEAT] ParallelEvaluation init failed ({e}); falling back to sequential")
 
         gen_counter = {"g": 0}
+        # Number of schedules evaluated: population evaluations and the extra
+        # evaluations of the PSO weight refinement ([LocalOptimization]).
+        eval_counter = {"population": 0, "local_optimization": 0}
 
         def _set_gen_env(g: int) -> None:
             # Also stored in the config, so that parallel workers use the same
@@ -181,6 +184,7 @@ class CustomNEATSolver:
             g = int(gen_counter["g"])
             _set_gen_env(g)
             gen_counter["g"] = g + 1
+            eval_counter["population"] += len(genomes)
 
             if evaluator is not None:
                 out = evaluator.evaluate(genomes, config)
@@ -213,6 +217,7 @@ class CustomNEATSolver:
             # generation after _wrapped_eval, so max(g-1, 0) is the current one.
             current_outer_gen = max(0, int(gen_counter["g"]) - 1)
             _set_gen_env(current_outer_gen)
+            eval_counter["local_optimization"] += len(genomes)
 
             if evaluator is not None:
                 return evaluator.evaluate(genomes, config)
@@ -225,6 +230,12 @@ class CustomNEATSolver:
         finally:
             if evaluator is not None:
                 _close_parallel_evaluator(evaluator)
+
+        total_evals = eval_counter["population"] + eval_counter["local_optimization"]
+        print(
+            f"[CustomNEAT] Schedule evaluations: population={eval_counter['population']} | "
+            f"local_optimization={eval_counter['local_optimization']} | total={total_evals}"
+        )
 
         # FINAL generation best genome
         final_best = winner
