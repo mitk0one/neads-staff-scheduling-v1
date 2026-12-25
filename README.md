@@ -4,14 +4,32 @@
 „Автоматизация на управленски решения от оперативно ниво чрез самоусъвършенстващи се модели“
 (Димитър Любчев, УНСС, катедра „Мениджмънт“, научен ръководител доц. Ангел Марчев).
 
-Тук е първата версия на задачата за графици на персонала. В дисертацията тя е описана като казус „изготвяне на двуседмичен график на медицински сестри“. Кодът сравнява автоматично изготвените графици на два метода:
+Тук е първата версия на задачата за графици на персонала. В дисертацията тя е описана като казус „изготвяне на двуседмичен график на медицински сестри“. Кодът сравнява автоматично изготвените графици на три метода:
 
-- **NEAT (стандартен)**: невроеволюционният алгоритъм NEAT в стандартната му реализация `neat-python`;
-- **NEADS (Custom NEAT)**: подобрената версия на NEAT, разработена от автора. В кода и в конфигурационните файлове тя се нарича `neat_custom`.
+- **NEADS**: подобрената версия на NEAT, разработена от автора;
+- **NEAT**: невроеволюционният алгоритъм NEAT в стандартната му реализация `neat-python`;
+- **PSO**: метод на роя от частици, използван като независим метод за сравнение.
 
-По избор могат да се пуснат и други методи за сравнение: генетичен алгоритъм (GA), EDA, PSO, ES, CMA-ES, CEM и PPO.
+По избор могат да се пуснат и други методи за сравнение: генетичен алгоритъм (GA), EDA, ES, CMA-ES, CEM и PPO.
 
-> English summary: code accompanying the PhD thesis "Automation of operational-level management decisions through self-improving models" (UNWE, Sofia). Version 1 of the staff (nurse) rostering study, which compares standard NEAT with NEADS (Custom NEAT) on a 20-nurse, 14-day instance. Requires Python 3.11. Quick start: `pip install -r requirements.txt`, then `python main_experiments.py --config configs/quick_test.yaml`.
+### Наименование: NEADS и Custom NEAT
+
+В дисертацията и във фигурите методът се нарича **NEADS**. По време на разработката на тази версия той се е наричал **Custom NEAT**. Това име е останало в програмния код: папката `custom_neat/`, пакетът `neat_custom` и ключът `neat_custom` в `configs/experiment.yaml`. Имената в кода не са променени, за да остане той същият като при провеждането на изследването. В таблиците и в графиките с резултати методът се отбелязва като `NEADS (Custom NEAT)`.
+
+Тази версия е ранна форма на NEADS. С настройките от `custom_neat/config-custom-nurse_v5.ini` са включени:
+
+- кръстосване, при което част от наследството се взема и от по-слабия родител (`less_fit_inheritance_prob`, `weight_crossover_method`);
+- подмладяване на застоялите видове (`rejuvenation_enabled`);
+- запазване на най-добрите решения за цялата популация (`global_elite_k`, `hall_of_fame_k`).
+
+Две части от пълния NEADS, описан в дисертацията, **не са включени** в тази версия:
+
+- байесовата оптимизация на хиперпараметрите. Тя е налична в кода като вариант `neat_custom_hpo`, но не е използвана;
+- допълнителното уточняване на теглата на мрежата с PSO (`[LocalOptimization]`). То е изключено по подразбиране и не е зададено в настройките v5.
+
+PSO в сравнението е отделен, самостоятелен метод. Той не е част от NEADS.
+
+> English summary: code accompanying the PhD thesis "Automation of operational-level management decisions through self-improving models" (UNWE, Sofia). Version 1 of the staff (nurse) rostering study, which compares NEADS (named Custom NEAT in the code), standard NEAT and PSO on a 20-nurse, 14-day instance. This is an early form of NEADS without Bayesian hyperparameter optimisation and without PSO-based weight refinement. Requires Python 3.11. Quick start: `pip install -r requirements.txt`, then `python main_experiments.py --config configs/quick_test.yaml`.
 
 ---
 
@@ -40,7 +58,7 @@
 | `configs/experiment.yaml` | Основни настройки: методи, seeds, размер на популацията, брой поколения |
 | `configs/quick_test.yaml` | Кратък тест, който завършва за около минута |
 | `nurse_rostering/` | Описание на задачата: четене на данните, оценка на графика (`evaluator.py`), изграждане на графика от мрежата |
-| `custom_neat/` | Реализация на NEADS (Custom NEAT) и нейните настройки (`config-custom-nurse_v5.ini`) |
+| `custom_neat/` | Реализация на NEADS (в кода: Custom NEAT) и нейните настройки (`config-custom-nurse_v5.ini`) |
 | `original_neat/` | Стандартна реализация на NEAT (`neat-python`) и нейните настройки (`config-nurse_v5.ini`) |
 | `genetic_algorithm/`, `swarm_optimization/`, `reinforcement_learning/` | Допълнителни методи за сравнение |
 | `experiment_utils/` | Общ модул за стартиране, отпечатване и записване на резултатите |
@@ -114,7 +132,7 @@ python main_experiments.py
 ### Какво означават вариантите на NEADS
 
 - `neat_vanilla`: стандартен NEAT;
-- `neat_custom`: NEADS с фиксирани настройки;
+- `neat_custom`: NEADS с фиксирани настройки (използван в дисертацията);
 - `neat_custom_hpo`: преди основния експеримент NEADS сам подбира настройките си чрез байесова оптимизация (HPO). След това стартира с намерените настройки за всеки seed. Този вариант не се използва в дисертацията. За да го пуснете, сменете файла с настройки на NEADS с `custom_neat/config-custom-nurse_v111.ini`.
 
 За честното сравнение размерът на популацията и броят поколения се вземат **само от `experiment.yaml`** и са еднакви за всички методи.

@@ -75,7 +75,7 @@ def main() -> None:
         footer_lines=(
             "",
             "Objective: weighted penalty model from nurse_rostering/evaluator.py.",
-            "   Compare GA vs NEAT vs Custom NEAT on THIS objective (apples-to-apples).",
+            "   Compares NEADS (Custom NEAT), NEAT and PSO on the same objective and budget.",
         ),
     )
 

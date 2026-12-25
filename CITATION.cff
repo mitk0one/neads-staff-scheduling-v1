@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "NEADS - staff scheduling, version 1"
+title: "NEADS (Custom NEAT) - staff scheduling, version 1"
 authors:
   - family-names: Lyubchev
     given-names: Dimitar
