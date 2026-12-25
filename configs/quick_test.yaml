@@ -1,0 +1,138 @@
+# Quick test: 1 seed, 10 genomes, 3 generations. Only checks that the installation works.
+experiment:
+  name: instance3_paper
+  instance_path: nurse_rostering/data/Instance3.txt
+  seeds:
+  - 1
+  repeats: 1
+  algorithms:
+  - neat_custom
+  - neat_vanilla
+  - pso
+  budget:
+    population_size: 10
+    generations: 3
+output:
+  verbose: true
+  debug_instance: false
+  run_baseline_all_off: true
+  print_full_schedule: true
+  print_condensed: true
+  print_breakdown: true
+  print_human_interpretation: true
+ga:
+  enabled: false
+  crossover_rate: 0.2
+  mutation_rate: 0.05
+  elitism: 2
+eda:
+  enabled: true
+  elite_frac: 0.2
+  learning_rate: 0.7
+  min_prob: 0.0001
+  temperature_schedule: cosine
+  temperature_start: 1.5
+  temperature_end: 0.7
+  masking_enabled: true
+  mask_planned_off: true
+  mask_forbidden_successions: true
+ppo:
+  enabled: false
+  total_timesteps: 200000
+  n_envs: 8
+  rollout_steps: 2048
+  update_epochs: 10
+  minibatch_size: 256
+  gamma: 0.995
+  gae_lambda: 0.95
+  clip_range: 0.2
+  vf_coef: 0.5
+  ent_coef: 0.01
+  max_grad_norm: 0.5
+  learning_rate: 0.0003
+  ent_schedule: cosine
+  ent_start: 0.01
+  ent_end: 0.001
+  masking_enabled: true
+  mask_planned_off: true
+  mask_forbidden_successions: true
+  device: cpu
+  hidden_sizes:
+  - 128
+  - 128
+pso:
+  enabled: true
+  inertia: 0.7298
+  cognitive: 1.49618
+  social: 1.49618
+  init_scale: 0.1
+  velocity_clip: 0.5
+  position_clip: 5.0
+  policy_type: linear
+  hidden_sizes:
+  - 128
+  - 128
+  activation: tanh
+  eval_rollouts: 1
+es:
+  enabled: false
+  iterations: 100
+  population: 100
+  sigma: 0.1
+  learning_rate: 0.02
+  hidden_sizes:
+  - 128
+  - 128
+  activation: tanh
+cmaes:
+  enabled: false
+  iterations: 100
+  population: 100
+  elite_frac: 0.25
+  sigma_init: 0.3
+  hidden_sizes:
+  - 128
+  - 128
+  activation: tanh
+cem_policy:
+  enabled: true
+  iterations: 100
+  population: 100
+  elite_frac: 0.2
+  lr_mean: 0.7
+  lr_std: 0.4
+  init_std: 0.5
+  min_std: 0.02
+  hidden_sizes:
+  - 128
+  - 128
+  activation: tanh
+neat:
+  io:
+    num_outputs: 4
+  policy:
+    selection_mode: softmax
+    temperature_schedule: cosine
+    temperature_start: 1.9
+    temperature_end: 0.9
+    gen_temperature_schedule: cosine
+    gen_temperature_start: 2.5
+    gen_temperature_end: 0.9
+    temperature_combine: multiply
+  vanilla:
+    enabled: true
+    template_ini: original_neat/config-nurse_v5.ini
+    overrides: {}
+  custom:
+    enabled: true
+    template_ini: custom_neat/config-custom-nurse_v5.ini
+    overrides:
+      ParallelEvaluation:
+        enabled: true
+        num_workers: 2
+  masking:
+    enabled: true
+    planned_off: true
+    forbidden_successions: true
+    max_consecutive: false
+    type_quota: false

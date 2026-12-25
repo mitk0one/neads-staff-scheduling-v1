@@ -1,0 +1,184 @@
+# configs/experiment.yaml
+# Main settings for the staff scheduling experiment (version 1).
+
+experiment:
+  name: instance3_paper
+  instance_path: nurse_rostering/data/Instance3.txt
+
+  # Dissertation protocol: all seeds 0-20 are run and ALL results are reported.
+  seeds: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
+  repeats: 1
+
+  # Add/remove algorithms here.
+  # Supported: ga, eda, ppo, pso, es, cmaes, cem_policy, neat_vanilla, neat_custom, neat_custom_hpo
+  #
+  # neat_custom     = Custom NEAT without startup HPO
+  # neat_custom_hpo = run startup HPO once, then run Custom NEAT with the tuned config
+
+  algorithms: ["neat_custom", "neat_vanilla", "pso"]
+
+  budget:
+    population_size: 100
+    generations: 100
+
+output:
+  verbose: true
+  debug_instance: false
+  run_baseline_all_off: true
+
+  print_full_schedule: true
+  print_condensed: true
+  print_breakdown: true
+  print_human_interpretation: true
+
+ga:
+  enabled: false
+  crossover_rate: 0.2
+  mutation_rate: 0.05
+  elitism: 2
+
+eda:
+  enabled: true
+  elite_frac: 0.20
+  learning_rate: 0.70
+  min_prob: 0.0001
+
+  temperature_schedule: cosine
+  temperature_start: 1.5
+  temperature_end: 0.7
+
+  masking_enabled: true
+  mask_planned_off: true
+  mask_forbidden_successions: true
+
+ppo:
+  enabled: false
+  # Total environment steps across all envs. For N nurses * H days, one episode = N*H steps.
+  total_timesteps: 200000
+  n_envs: 8
+  rollout_steps: 2048
+  update_epochs: 10
+  minibatch_size: 256
+
+  gamma: 0.995
+  gae_lambda: 0.95
+  clip_range: 0.20
+  vf_coef: 0.50
+  ent_coef: 0.01
+  max_grad_norm: 0.5
+  learning_rate: 0.0003
+
+  # optional entropy schedule (helps exploration early)
+  ent_schedule: cosine   # constant|cosine
+  ent_start: 0.01
+  ent_end: 0.001
+
+  masking_enabled: true
+  mask_planned_off: true
+  mask_forbidden_successions: true
+
+  device: cpu
+  hidden_sizes: [128, 128]
+
+pso:
+  enabled: true
+
+  # Swarm budget: num_particles / iterations are NOT set here on purpose.
+  # PSO then uses experiment.budget (population_size x generations), so it
+  # gets the same number of schedule evaluations as NEAT and NEADS.
+
+  # Standard PSO hyperparams (often stable defaults)
+  inertia: 0.7298
+  cognitive: 1.49618
+  social: 1.49618
+
+  # Stability / bounds
+  init_scale: 0.10
+  velocity_clip: 0.50
+  position_clip: 5.0
+
+  # Policy parameterization
+  # Option A (recommended first): linear
+  # Option B: mlp with fixed hidden sizes
+  policy_type: linear          # linear | mlp
+  hidden_sizes: [128, 128]     # used only for mlp
+  activation: tanh             # tanh | relu (mlp only)
+
+  # Only matters when selection_mode=softmax (stochastic decoding).
+  # If set >1, PSO averages multiple rollouts per particle evaluation.
+  eval_rollouts: 1
+
+  # PSO inherits `neat.policy` and `neat.masking` unless overridden here.
+
+es:
+  enabled: false
+  iterations: 100
+  population: 100
+  sigma: 0.10
+  learning_rate: 0.02
+  hidden_sizes: [128, 128]
+  activation: tanh
+
+cmaes:
+  enabled: false
+  iterations: 100
+  population: 100
+  elite_frac: 0.25
+  sigma_init: 0.30
+  hidden_sizes: [128, 128]
+  activation: tanh
+
+cem_policy:
+  enabled: true
+  iterations: 100
+  population: 100
+  elite_frac: 0.20
+  lr_mean: 0.70
+  lr_std: 0.40
+  init_std: 0.50
+  min_std: 0.02
+  hidden_sizes: [128, 128]
+  activation: tanh
+
+neat:
+  io:
+    num_outputs: 4  # Off + E/D/L = 4
+
+  policy:
+    selection_mode: softmax
+    temperature_schedule: cosine
+    temperature_start: 1.9
+    temperature_end: 0.9
+
+    # generation-level temperature
+    gen_temperature_schedule: cosine
+    gen_temperature_start: 2.5
+    gen_temperature_end: 0.9
+
+    # how to combine gen-T with decision-T
+    temperature_combine: multiply   # multiply | override
+
+  vanilla:
+    enabled: true
+    template_ini: original_neat/config-nurse_v5.ini
+    overrides: {}
+
+  custom:
+    enabled: true
+    template_ini: custom_neat/config-custom-nurse_v5.ini
+
+    # Optional (not used in the dissertation): add neat_custom_hpo to
+    # experiment.algorithms and set template_ini to
+    # custom_neat/config-custom-nurse_v111.ini, which contains the HPO settings.
+
+    overrides:
+      ParallelEvaluation:
+        enabled: true
+        num_workers: 16
+
+  masking:
+    enabled: true
+    planned_off: true
+    forbidden_successions: true
+    max_consecutive: false
+    type_quota: false
