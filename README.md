@@ -16,20 +16,22 @@
 
 В дисертацията и във фигурите методът се нарича **NEADS**. По време на разработката на тази версия той се е наричал **Custom NEAT**. Това име е останало в програмния код: папката `custom_neat/`, пакетът `neat_custom` и ключът `neat_custom` в `configs/experiment.yaml`. Имената в кода не са променени, за да остане той същият като при провеждането на изследването. В таблиците и в графиките с резултати методът се отбелязва като `NEADS (Custom NEAT)`.
 
-Тази версия е ранна форма на NEADS. С настройките от `custom_neat/config-custom-nurse_v5.ini` са включени:
+Изследването използва стойностите на параметрите от `custom_neat/config-custom-nurse_v111.ini` (таблица 21.7 в дисертацията), както в доклада от Рим (ICECET 2026). С тях са включени:
 
 - кръстосване, при което част от наследството се взема и от по-слабия родител (`less_fit_inheritance_prob`, `weight_crossover_method`);
 - подмладяване на застоялите видове (`rejuvenation_enabled`);
 - запазване на най-добрите решения за цялата популация (`global_elite_k`, `hall_of_fame_k`).
 
-Две части от пълния NEADS, описан в дисертацията, **не са включени** в тази версия:
+Две части от пълния NEADS, описан в дисертацията, **не се използват**:
 
-- байесовата оптимизация на хиперпараметрите. Тя е налична в кода като вариант `neat_custom_hpo`, но не е използвана;
-- допълнителното уточняване на теглата на мрежата с PSO (`[LocalOptimization]`). То е изключено по подразбиране и не е зададено в настройките v5.
+- байесовата оптимизация на хиперпараметрите. Тя е налична в кода като вариант `neat_custom_hpo`;
+- допълнителното уточняване на теглата на мрежата чрез PSO (`[LocalOptimization]`). Във v111 то е включено, но `configs/experiment.yaml` го изключва. Така NEADS, NEAT и PSO оценяват еднакъв брой графици.
 
 PSO в сравнението е отделен, самостоятелен метод. Той не е част от NEADS.
 
-> English summary: code accompanying the PhD thesis "Automation of operational-level management decisions through self-improving models" (UNWE, Sofia). Version 1 of the staff (nurse) rostering study, which compares NEADS (named Custom NEAT in the code), standard NEAT and PSO on a 20-nurse, 14-day instance. This is an early form of NEADS without Bayesian hyperparameter optimisation and without PSO-based weight refinement. Requires Python 3.11. Quick start: `pip install -r requirements.txt`, then `python main_experiments.py --config configs/quick_test.yaml`.
+Файлът `custom_neat/config-custom-nurse_v5.ini` е по-проста версия на настройките без уточняване чрез PSO. Той е запазен за справка и не се използва в изследването.
+
+> English summary: code accompanying the PhD thesis "Automation of operational-level management decisions through self-improving models" (UNWE, Sofia). Version 1 of the staff (nurse) rostering study, which compares NEADS (named Custom NEAT in the code), standard NEAT and PSO on a 20-nurse, 14-day instance. As in the ICECET 2026 (Rome) paper, NEADS uses the parameter values in `custom_neat/config-custom-nurse_v111.ini`, without Bayesian hyperparameter optimisation and with PSO-based weight refinement switched off, so all methods evaluate the same number of schedules. Requires Python 3.11. Quick start: `pip install -r requirements.txt`, then `python main_experiments.py --config configs/quick_test.yaml`.
 
 ---
 
@@ -58,7 +60,7 @@ PSO в сравнението е отделен, самостоятелен ме
 | `configs/experiment.yaml` | Основни настройки: методи, seeds, размер на популацията, брой поколения |
 | `configs/quick_test.yaml` | Кратък тест, който завършва за около минута |
 | `nurse_rostering/` | Описание на задачата: четене на данните, оценка на графика (`evaluator.py`), изграждане на графика от мрежата |
-| `custom_neat/` | Реализация на NEADS (в кода: Custom NEAT) и нейните настройки (`config-custom-nurse_v5.ini`) |
+| `custom_neat/` | Реализация на NEADS (в кода: Custom NEAT) и нейните настройки (`config-custom-nurse_v111.ini`) |
 | `original_neat/` | Стандартна реализация на NEAT (`neat-python`) и нейните настройки (`config-nurse_v5.ini`) |
 | `genetic_algorithm/`, `swarm_optimization/`, `reinforcement_learning/` | Допълнителни методи за сравнение |
 | `experiment_utils/` | Общ модул за стартиране, отпечатване и записване на резултатите |
@@ -122,20 +124,22 @@ python main_experiments.py
 Използват се настройките от `configs/experiment.yaml`:
 
 - методи: `neat_custom` (NEADS), `neat_vanilla` (NEAT) и `pso` (PSO);
-- настройки на NEADS: `custom_neat/config-custom-nurse_v5.ini`;
+- настройки на NEADS: `custom_neat/config-custom-nurse_v111.ini`;
 - настройки на NEAT: `original_neat/config-nurse_v5.ini`;
 - seeds (начални стойности на генератора на случайни числа): от 0 до 20, общо 21 пускания на метод;
-- популация 100 мрежи и 100 поколения за NEAT и NEADS. PSO използва 100 частици и 100 итерации. Така всеки метод оценява еднакъв брой графици (10 000).
+- популация 200 мрежи и 200 поколения за NEAT и NEADS. PSO използва 200 частици и 200 итерации. Така всеки метод оценява еднакъв брой графици (40 000).
 
-Пълният експеримент може да отнеме **много часове**. Ориентировъчно едно пускане отнема около 10 минути за NEAT, около 2 минути за NEADS и около 8 минути за PSO. За 21 seeds това прави около 7 часа. Времето зависи от компютъра. NEADS използва паралелна оценка с 16 работни процеса (`num_workers: 16` в `experiment.yaml`). На компютър с по-малко ядра намалете тази стойност.
+В края на всяко пускане на NEADS се отпечатва броят оценени графици, например `[CustomNEAT] Schedule evaluations: population=40000 | local_optimization=0 | total=40000`. Така може да се провери, че бюджетът е еднакъв.
+
+Пълният експеримент може да отнеме **много часове**. По времената от предишни пускания на компютър с 16 ядра едно пускане на трите метода отнема около 10–20 минути, а 21 seeds – около 4–7 часа. Времето зависи от компютъра. NEADS използва паралелна оценка с 16 работни процеса (`num_workers: 16` в `experiment.yaml`). На компютър с по-малко ядра намалете тази стойност.
 
 ### Какво означават вариантите на NEADS
 
 - `neat_vanilla`: стандартен NEAT;
 - `neat_custom`: NEADS с фиксирани настройки (използван в дисертацията);
-- `neat_custom_hpo`: преди основния експеримент NEADS сам подбира настройките си чрез байесова оптимизация (HPO). След това стартира с намерените настройки за всеки seed. Този вариант не се използва в дисертацията. За да го пуснете, сменете файла с настройки на NEADS с `custom_neat/config-custom-nurse_v111.ini`.
+- `neat_custom_hpo`: преди основния експеримент NEADS сам подбира настройките си чрез байесова оптимизация (HPO). След това стартира с намерените настройки за всеки seed. Този вариант не се използва в дисертацията. Пространството за търсене е зададено в раздела `[HyperparameterOptimizationSpace]` на `config-custom-nurse_v111.ini`.
 
-За честното сравнение размерът на популацията и броят поколения се вземат **само от `experiment.yaml`** и са еднакви за всички методи.
+Размерът на популацията и броят поколения се вземат **само от `experiment.yaml`** и са еднакви за всички методи. Стойността `pop_size` в INI файла не се използва.
 
 ### Възпроизводимост
 
@@ -150,8 +154,8 @@ experiment:
   seeds: [0, 1, 2]
   algorithms: ["neat_custom", "neat_vanilla", "ga"]
   budget:
-    population_size: 100
-    generations: 100
+    population_size: 200
+    generations: 200
 ```
 
 ### Автоматични проверки (тестове)
