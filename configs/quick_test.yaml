@@ -125,11 +125,13 @@ neat:
     overrides: {}
   custom:
     enabled: true
-    template_ini: custom_neat/config-custom-nurse_v5.ini
+    template_ini: custom_neat/config-custom-nurse_v111.ini
     overrides:
       ParallelEvaluation:
         enabled: true
         num_workers: 2
+      LocalOptimization:
+        enabled: false
   masking:
     enabled: true
     planned_off: true

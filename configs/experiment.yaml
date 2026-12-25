@@ -18,8 +18,8 @@ experiment:
   algorithms: ["neat_custom", "neat_vanilla", "pso"]
 
   budget:
-    population_size: 100
-    generations: 100
+    population_size: 200
+    generations: 200
 
 output:
   verbose: true
@@ -165,16 +165,21 @@ neat:
 
   custom:
     enabled: true
-    template_ini: custom_neat/config-custom-nurse_v5.ini
+    template_ini: custom_neat/config-custom-nurse_v111.ini
 
+    # v111 = NEADS parameter values from the dissertation (table 21.7).
+    # As in the Rome ICECET 2026 paper: Bayesian HPO is not used and the
+    # PSO weight refinement ([LocalOptimization]) is switched off below, so
+    # NEADS, NEAT and PSO evaluate the same number of schedules.
     # Optional (not used in the dissertation): add neat_custom_hpo to
-    # experiment.algorithms and set template_ini to
-    # custom_neat/config-custom-nurse_v111.ini, which contains the HPO settings.
+    # experiment.algorithms to run startup HPO with the search space in this INI.
 
     overrides:
       ParallelEvaluation:
         enabled: true
         num_workers: 16
+      LocalOptimization:
+        enabled: false
 
   masking:
     enabled: true
