@@ -1001,6 +1001,12 @@ def run_experiment(
         for algo in cfg.algorithms:
             algo = algo.strip().lower()
 
+            # Same starting point for every method, so that the result of one
+            # method does not depend on which methods were run before it.
+            random.seed(seed)
+            os.environ["NURSE_POLICY_GENERATION_IDX"] = "0"
+            os.environ["NRP_POLICY_GENERATION_IDX"] = "0"
+
             # ---------------------------------------------------------------------
             # GA
             # ---------------------------------------------------------------------
