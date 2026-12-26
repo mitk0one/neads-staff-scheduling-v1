@@ -15,7 +15,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-import matplotlib.pyplot as plt
+import matplotlib
+
+# Draw plots to files only. The default Tk backend on Windows can crash the
+# process when Tk objects are released from a worker thread
+# ("main thread is not in main loop" / "Tcl_AsyncDelete").
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
 
 from experiment_utils.experiment_config import load_experiment_config
 from experiment_utils.neat_ini_writer import GeneratedNeatConfigs, generate_neat_ini_files
