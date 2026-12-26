@@ -125,7 +125,7 @@ neat:
     overrides: {}
   custom:
     enabled: true
-    template_ini: custom_neat/config-custom-nurse_v111.ini
+    template_ini: custom_neat/config-custom-nurse_v112.ini
     overrides:
       ParallelEvaluation:
         enabled: true

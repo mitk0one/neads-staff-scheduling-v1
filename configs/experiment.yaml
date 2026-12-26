@@ -165,10 +165,10 @@ neat:
 
   custom:
     enabled: true
-    template_ini: custom_neat/config-custom-nurse_v111.ini
+    template_ini: custom_neat/config-custom-nurse_v112.ini
 
-    # v111 = NEADS parameter values from the dissertation (table 21.7).
-    # As in the Rome ICECET 2026 paper: Bayesian HPO is not used and the
+    # v112 = NEADS settings from the dissertation (table 21.7). Parameters
+    # shared with NEAT have the NEAT values. Bayesian HPO is not used and the
     # PSO weight refinement ([LocalOptimization]) is switched off below, so
     # NEADS, NEAT and PSO evaluate the same number of schedules.
     # Optional (not used in the dissertation): add neat_custom_hpo to
